@@ -25,6 +25,8 @@ import {
   BanknotesIcon,
   ArrowRightOnRectangleIcon,
   HomeIcon,
+  ClockIcon,
+  CalendarDaysIcon,
 } from '@heroicons/react/24/outline'
 import { HeartIcon } from '@heroicons/react/24/solid'
 import { SquaresPlusIcon, UserGroupIcon } from '@heroicons/react/24/solid'
@@ -39,13 +41,27 @@ import { logout } from '../_functions/logout'
 const Typography: any = RawTypography
 const IconButton: any = RawIconButton
 
-const navListMenuItems = [
+type NavGroup = 'Klinik' | 'HR'
+
+interface NavMenuItem {
+  title: string
+  description: string
+  icon: React.ElementType
+  url: string
+  roles: string[]
+  group: NavGroup
+}
+
+const NAV_GROUPS: NavGroup[] = ['Klinik', 'HR']
+
+const navListMenuItems: NavMenuItem[] = [
   {
     title: 'Pasien',
     description: 'Halaman untuk manajemen pasien',
     icon: SquaresPlusIcon,
     url: '/patient',
     roles: ['super_admin'],
+    group: 'Klinik',
   },
   {
     title: 'Terapis',
@@ -53,13 +69,7 @@ const navListMenuItems = [
     icon: UserGroupIcon,
     url: '/therapist',
     roles: ['super_admin'],
-  },
-  {
-    title: 'Karyawan',
-    description: 'Halaman manajemen karyawan',
-    icon: UserGroupIcon,
-    url: '/employee',
-    roles: ['super_admin'],
+    group: 'Klinik',
   },
   {
     title: 'Penyakit',
@@ -67,6 +77,7 @@ const navListMenuItems = [
     icon: DocumentTextIcon,
     url: '/disease',
     roles: ['super_admin'],
+    group: 'Klinik',
   },
   {
     title: 'Penanganan',
@@ -74,6 +85,7 @@ const navListMenuItems = [
     icon: HeartIcon,
     url: '/treatment',
     roles: ['super_admin'],
+    group: 'Klinik',
   },
   {
     title: 'Harga',
@@ -81,6 +93,7 @@ const navListMenuItems = [
     icon: CurrencyDollarIcon,
     url: '/pricing',
     roles: ['super_admin'],
+    group: 'Klinik',
   },
   {
     title: 'Item',
@@ -88,6 +101,7 @@ const navListMenuItems = [
     icon: CubeIcon,
     url: '/item',
     roles: ['super_admin'],
+    group: 'Klinik',
   },
   {
     title: 'Transaksi',
@@ -95,6 +109,7 @@ const navListMenuItems = [
     icon: ReceiptPercentIcon,
     url: '/transaction',
     roles: ['super_admin'],
+    group: 'Klinik',
   },
   {
     title: 'Pengeluaran',
@@ -102,6 +117,7 @@ const navListMenuItems = [
     icon: BanknotesIcon,
     url: '/expense',
     roles: ['super_admin'],
+    group: 'Klinik',
   },
   {
     title: 'Penanganan Terapis',
@@ -109,6 +125,31 @@ const navListMenuItems = [
     icon: HeartIcon,
     url: '/therapist/treatment',
     roles: ['therapist'],
+    group: 'Klinik',
+  },
+  {
+    title: 'Karyawan',
+    description: 'Halaman manajemen karyawan',
+    icon: UserGroupIcon,
+    url: '/employee',
+    roles: ['super_admin'],
+    group: 'HR',
+  },
+  {
+    title: 'Absensi',
+    description: 'Impor mesin absensi dan rekap kehadiran',
+    icon: ClockIcon,
+    url: '/hr/attendance',
+    roles: ['super_admin'],
+    group: 'HR',
+  },
+  {
+    title: 'Cuti',
+    description: 'Cuti tahunan, sakit, dan tanpa gaji',
+    icon: CalendarDaysIcon,
+    url: '/hr/leave',
+    roles: ['super_admin'],
+    group: 'HR',
   },
 ]
 
@@ -130,11 +171,17 @@ function NavListMenu() {
     userRole ? item.roles.includes(userRole) : false
   )
 
-  const renderItems = filteredMenuItems.map(
-    ({ icon, title, description, url }, key) => (
+  const sections = NAV_GROUPS.map((group) => ({
+    group,
+    items: filteredMenuItems.filter((item) => item.group === group),
+  })).filter((section) => section.items.length > 0)
+  const showGroupHeaders = sections.length > 1
+
+  const renderItemsFor = (items: NavMenuItem[]) =>
+    items.map(({ icon, title, description, url }) => (
       <a
         href="#"
-        key={key}
+        key={url}
         onClick={(e) => {
           e.preventDefault()
           router.push(url)
@@ -181,8 +228,7 @@ function NavListMenu() {
           </div>
         </MenuItem>
       </a>
-    )
-  )
+    ))
 
   return (
     <React.Fragment>
@@ -226,7 +272,19 @@ function NavListMenu() {
             onResizeCapture={undefined}
           >
             <ul className="grid grid-cols-3 gap-y-2 outline-none outline-0">
-              {renderItems}
+              {sections.map(({ group, items }) => (
+                <React.Fragment key={group}>
+                  {showGroupHeaders && (
+                    <li
+                      className="col-span-3 px-3 pt-2 text-xs font-semibold uppercase tracking-wide text-blue-gray-400"
+                      data-testid={`nav-group-${group}`}
+                    >
+                      {group}
+                    </li>
+                  )}
+                  {renderItemsFor(items)}
+                </React.Fragment>
+              ))}
             </ul>
           </MenuList>
         </Menu>
@@ -257,7 +315,18 @@ function NavListMenu() {
           </Typography>
         )}
         {isMobileMenuOpen && (
-          <div className="flex flex-col gap-1 pl-4">{renderItems}</div>
+          <div className="flex flex-col gap-1 pl-4">
+            {sections.map(({ group, items }) => (
+              <React.Fragment key={group}>
+                {showGroupHeaders && (
+                  <div className="px-3 pt-2 text-xs font-semibold uppercase tracking-wide text-blue-gray-400">
+                    {group}
+                  </div>
+                )}
+                {renderItemsFor(items)}
+              </React.Fragment>
+            ))}
+          </div>
         )}
       </div>
     </React.Fragment>

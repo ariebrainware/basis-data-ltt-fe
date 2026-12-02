@@ -76,6 +76,10 @@ export default function EmployeeDetailPage() {
         ['Tanggal Masuk', employee.joined_date],
         ['Gaji Pokok', rupiah(employee.base_salary)],
         ['Uang Makan', rupiah(employee.lunch_money)],
+        [
+          'ID Mesin Absensi',
+          employee.fingerprint_id ? String(employee.fingerprint_id) : '',
+        ],
         ['Alamat', employee.address],
       ]
     : []

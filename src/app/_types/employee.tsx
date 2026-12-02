@@ -11,6 +11,8 @@ export interface EmployeeType {
   position: string
   base_salary: number
   lunch_money: number
+  /** User ID on the fingerprint attendance machine, when linked. */
+  fingerprint_id?: number | null
 }
 
 export type EmployeeAttachmentCategory = 'contract' | 'identity' | 'other'
