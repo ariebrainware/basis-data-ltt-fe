@@ -34,6 +34,7 @@ jest.mock('@material-tailwind/react', () => ({
 jest.mock('../../_functions/userRole', () => ({
   isTherapist: jest.fn(() => false),
   isAdmin: jest.fn(() => false),
+  isFrontDesk: jest.fn(() => false),
   getUserRole: jest.fn(() => 'user'),
 }))
 

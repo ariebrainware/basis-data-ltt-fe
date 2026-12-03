@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react'
 import { Button } from '@material-tailwind/react'
 import { useRouter } from 'next/navigation'
-import { getUserRole } from '../../_functions/userRole'
+import { canManageFrontDesk, getUserRole } from '../../_functions/userRole'
 import { format } from 'date-fns'
 import type { DateValueType } from 'react-tailwindcss-datepicker'
 
@@ -46,8 +46,7 @@ export default function RegisterTreatment() {
   const router = useRouter()
 
   useEffect(() => {
-    const role = getUserRole()
-    if (role !== 'super_admin') {
+    if (!canManageFrontDesk(getUserRole())) {
       router.replace('/dashboard')
     }
   }, [router])

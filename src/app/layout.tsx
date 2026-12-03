@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import ForcePasswordChangeGuard from './_components/forcePasswordChangeGuard'
+import RoleRouteGuard from './_components/roleRouteGuard'
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -121,6 +122,7 @@ export default function RootLayout({
           }}
         />
         <ForcePasswordChangeGuard />
+        <RoleRouteGuard />
         {children}
       </body>
     </html>

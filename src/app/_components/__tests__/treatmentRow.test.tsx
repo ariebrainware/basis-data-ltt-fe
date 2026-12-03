@@ -61,6 +61,7 @@ jest.mock('../treatmentForm', () => ({
 jest.mock('../../_functions/userRole', () => ({
   isTherapist: jest.fn(),
   isAdmin: jest.fn(),
+  isFrontDesk: jest.fn(() => false),
   getUserRole: jest.fn(),
 }))
 
