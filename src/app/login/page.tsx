@@ -15,7 +15,10 @@ import {
   getUserNameFromResponse,
 } from '../_functions/loginParsing'
 import {
+  ACCOUNT_DEACTIVATED_MESSAGE,
   handleErrorString,
+  isAccountDeactivatedResponse,
+  showAccountDeactivatedModal,
   storeSession,
   showLoginSuccess,
   showAccountLockedModal,
@@ -50,6 +53,11 @@ async function showDefaultPasswordWarning() {
 async function tryHandleErrorResponse(responseData: LoginResponseData | null) {
   if (!responseData) {
     await showGenericLoginError('Invalid email or password.')
+    return true
+  }
+
+  if (isAccountDeactivatedResponse(responseData)) {
+    await showAccountDeactivatedModal()
     return true
   }
 
@@ -175,7 +183,11 @@ export default function Login() {
       const { response, responseData } = await performRequest()
 
       if (!response.ok) {
-        setMessage('Invalid email or password.')
+        setMessage(
+          isAccountDeactivatedResponse(responseData)
+            ? ACCOUNT_DEACTIVATED_MESSAGE
+            : 'Invalid email or password.'
+        )
         setShowVariantAlert(true)
         await tryHandleErrorResponse(responseData)
         return null

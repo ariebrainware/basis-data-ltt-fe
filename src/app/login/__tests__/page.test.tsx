@@ -152,6 +152,37 @@ describe('Login Page', () => {
     })
   })
 
+  test('tells a deactivated user to contact the Super Admin', async () => {
+    ;(apiFetch as jest.Mock).mockResolvedValue({
+      ok: false,
+      status: 403,
+      json: jest.fn().mockResolvedValue({
+        error: 'account deactivated',
+        msg: 'Account is deactivated. Please contact the administrator.',
+      }),
+    })
+
+    render(<Login />)
+    fireEvent.change(screen.getByPlaceholderText('Email'), {
+      target: { value: 'wulan@example.com' },
+    })
+    fireEvent.change(screen.getByPlaceholderText('Password'), {
+      target: { value: 'correctpass' },
+    })
+    fireEvent.submit(
+      screen.getByRole('button', { name: /login/i }).closest('form')!
+    )
+
+    await waitFor(() => {
+      expect(Swal.fire).toHaveBeenCalledWith(
+        expect.objectContaining({ title: 'Akun Dinonaktifkan' })
+      )
+    })
+    expect(Swal.fire).not.toHaveBeenCalledWith(
+      expect.objectContaining({ text: 'Invalid email or password.' })
+    )
+  })
+
   test('shows safe generic connection error on network failure', async () => {
     ;(apiFetch as jest.Mock).mockRejectedValue(new Error('Failed to fetch'))
 
