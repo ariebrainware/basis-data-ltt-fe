@@ -32,6 +32,24 @@ export async function showAccountDeactivatedModal() {
   })
 }
 
+/** True when the backend's /login rate limiter refused the request. */
+export function isRateLimitedResponse(
+  responseData: { error?: unknown } | null | undefined
+): boolean {
+  return responseData?.error === 'rate limit exceeded'
+}
+
+export const RATE_LIMITED_MESSAGE =
+  'Terlalu banyak percobaan login. Silakan coba lagi dalam 15 menit.'
+
+export async function showRateLimitedModal() {
+  await Swal.fire({
+    icon: 'warning',
+    title: 'Terlalu Banyak Percobaan',
+    text: RATE_LIMITED_MESSAGE,
+  })
+}
+
 export async function showAccountLockedModal(lockedField: string) {
   let lockedDate: Date | null = null
   try {

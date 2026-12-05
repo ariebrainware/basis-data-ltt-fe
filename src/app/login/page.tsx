@@ -18,7 +18,10 @@ import {
   ACCOUNT_DEACTIVATED_MESSAGE,
   handleErrorString,
   isAccountDeactivatedResponse,
+  isRateLimitedResponse,
+  RATE_LIMITED_MESSAGE,
   showAccountDeactivatedModal,
+  showRateLimitedModal,
   storeSession,
   showLoginSuccess,
   showAccountLockedModal,
@@ -58,6 +61,11 @@ async function tryHandleErrorResponse(responseData: LoginResponseData | null) {
 
   if (isAccountDeactivatedResponse(responseData)) {
     await showAccountDeactivatedModal()
+    return true
+  }
+
+  if (isRateLimitedResponse(responseData)) {
+    await showRateLimitedModal()
     return true
   }
 
@@ -186,7 +194,9 @@ export default function Login() {
         setMessage(
           isAccountDeactivatedResponse(responseData)
             ? ACCOUNT_DEACTIVATED_MESSAGE
-            : 'Invalid email or password.'
+            : isRateLimitedResponse(responseData)
+              ? RATE_LIMITED_MESSAGE
+              : 'Invalid email or password.'
         )
         setShowVariantAlert(true)
         await tryHandleErrorResponse(responseData)

@@ -183,6 +183,37 @@ describe('Login Page', () => {
     )
   })
 
+  test('says so when login is rate limited instead of blaming the password', async () => {
+    ;(apiFetch as jest.Mock).mockResolvedValue({
+      ok: false,
+      status: 400,
+      json: jest.fn().mockResolvedValue({
+        error: 'rate limit exceeded',
+        msg: 'Too many requests. Please try again later.',
+      }),
+    })
+
+    render(<Login />)
+    fireEvent.change(screen.getByPlaceholderText('Email'), {
+      target: { value: 'admin@example.com' },
+    })
+    fireEvent.change(screen.getByPlaceholderText('Password'), {
+      target: { value: 'correctpass' },
+    })
+    fireEvent.submit(
+      screen.getByRole('button', { name: /login/i }).closest('form')!
+    )
+
+    await waitFor(() => {
+      expect(Swal.fire).toHaveBeenCalledWith(
+        expect.objectContaining({ title: 'Terlalu Banyak Percobaan' })
+      )
+    })
+    expect(Swal.fire).not.toHaveBeenCalledWith(
+      expect.objectContaining({ text: 'Invalid email or password.' })
+    )
+  })
+
   test('shows safe generic connection error on network failure', async () => {
     ;(apiFetch as jest.Mock).mockRejectedValue(new Error('Failed to fetch'))
 
