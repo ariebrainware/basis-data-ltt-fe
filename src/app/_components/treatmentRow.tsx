@@ -14,7 +14,12 @@ import Swal from 'sweetalert2'
 import { apiFetch } from '../_functions/apiFetch'
 import { UnauthorizedAccess } from '../_functions/unauthorized'
 import { useDeleteResource } from '../_hooks/useDeleteResource'
-import { isTherapist, isAdmin, getUserRole } from '../_functions/userRole'
+import {
+  isTherapist,
+  isAdmin,
+  isFrontDesk,
+  getUserRole,
+} from '../_functions/userRole'
 import { getUserId, getTherapistId } from '../_functions/userId'
 import { parseAttachmentPaths } from '../_functions/apiHost'
 import { getGenderLabel } from '../_functions/normalizeGender'
@@ -110,12 +115,14 @@ export default function Treatment({
   }, [isTherapistRole, currentUserId, currentTherapistIdState, router])
 
   // Check if current user can edit this treatment
-  // Admins can edit all treatments
+  // Admins and front desk can edit all treatments
   // Therapists can only edit treatments assigned to them
   // Normal users cannot edit treatments at all
   const isAdminRole = isAdmin()
+  const isFrontDeskRole = isFrontDesk()
   const canEdit =
     isAdminRole ||
+    isFrontDeskRole ||
     (isTherapistRole &&
       normalizedTherapistId !== null &&
       normalizedTherapistId === normalizedCurrentTherapistId)
@@ -138,12 +145,13 @@ export default function Treatment({
     ) {
       return 'Treatment is assigned to a different therapist'
     }
-    if (!isAdminRole && !isTherapistRole) {
+    if (!isAdminRole && !isFrontDeskRole && !isTherapistRole) {
       return 'Insufficient permissions'
     }
     return 'Unknown reason'
   }, [
     isAdminRole,
+    isFrontDeskRole,
     isTherapistRole,
     normalizedCurrentTherapistId,
     normalizedTherapistId,

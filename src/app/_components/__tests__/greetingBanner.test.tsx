@@ -38,6 +38,8 @@ describe('GreetingBanner Unit Functions', () => {
     expect(formatRoleLabel('admin')).toBe('Super Admin')
     expect(formatRoleLabel('therapist')).toBe('Terapis')
     expect(formatRoleLabel('staff')).toBe('Staff')
+    expect(formatRoleLabel('Front Desk')).toBe('Front Desk')
+    expect(formatRoleLabel('back_office')).toBe('Back Office')
     expect(formatRoleLabel(null)).toBe('Pengguna')
   })
 })

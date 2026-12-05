@@ -15,7 +15,7 @@ import {
 import { UnauthorizedAccess } from '../_functions/unauthorized'
 import { apiFetch } from '../_functions/apiFetch'
 import { useRouter } from 'next/navigation'
-import { useUserRole } from '../_functions/userRole'
+import { canViewFinance, useUserRole } from '../_functions/userRole'
 import { getTherapistId, getUserId } from '../_functions/userId'
 import CalendarTreatment from '../_components/calendarTreatment'
 import {
@@ -584,9 +584,11 @@ export default function Dashboard() {
   const router = useRouter()
   const userRole = useUserRole()
 
-  const isAdmin = userRole === 'super_admin'
+  // Admin and Back Office see clinic-wide finance; therapists see their own
+  // commission. Front Desk only gets the treatment calendar.
+  const isFinanceView = canViewFinance(userRole)
   const isTherapist = userRole === 'therapist'
-  const canViewSummary = isAdmin || isTherapist
+  const canViewSummary = isFinanceView || isTherapist
 
   const [therapistInfos, setTherapistInfos] = useState<
     TherapistCommissionInfo[]
@@ -669,7 +671,7 @@ export default function Dashboard() {
 
     let cancelled = false
     const loadMetadata = async () => {
-      if (isAdmin) {
+      if (isFinanceView) {
         const list = await fetchTherapistCommissions()
         if (!cancelled) {
           setTherapistInfos(list)
@@ -692,7 +694,7 @@ export default function Dashboard() {
     return () => {
       cancelled = true
     }
-  }, [canViewSummary, isAdmin, isTherapist])
+  }, [canViewSummary, isFinanceView, isTherapist])
 
   const fetchOptions = React.useMemo(
     () => ({

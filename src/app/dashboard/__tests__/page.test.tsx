@@ -34,6 +34,7 @@ jest.mock('../../_functions/apiFetch', () => ({
 }))
 
 jest.mock('../../_functions/userRole', () => ({
+  ...jest.requireActual('../../_functions/userRole'),
   useUserRole: jest.fn(),
 }))
 
