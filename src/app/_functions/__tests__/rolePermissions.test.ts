@@ -45,10 +45,11 @@ describe('role capabilities', () => {
 
 describe('route access', () => {
   const frontDeskPages = ['/patient', '/treatment', '/treatment/register']
+  // Front Desk takes payments, so both desks use the transaction page.
+  const sharedPages = ['/transaction']
   const backOfficePages = [
     '/pricing',
     '/item',
-    '/transaction',
     '/expense',
     '/employee',
     '/employee/12',
@@ -60,6 +61,7 @@ describe('route access', () => {
   test('super admin can open every page', () => {
     for (const p of [
       ...frontDeskPages,
+      ...sharedPages,
       ...backOfficePages,
       ...adminOnlyPages,
     ]) {
@@ -67,8 +69,8 @@ describe('route access', () => {
     }
   })
 
-  test('front desk is limited to patients and treatments', () => {
-    for (const p of frontDeskPages) {
+  test('front desk is limited to patients, treatments and transactions', () => {
+    for (const p of [...frontDeskPages, ...sharedPages]) {
       expect(canAccessRoute('front_desk', p)).toBe(true)
     }
     for (const p of [...backOfficePages, ...adminOnlyPages]) {
@@ -77,7 +79,7 @@ describe('route access', () => {
   })
 
   test('back office is limited to finance, stock and HR', () => {
-    for (const p of backOfficePages) {
+    for (const p of [...backOfficePages, ...sharedPages]) {
       expect(canAccessRoute('back_office', p)).toBe(true)
     }
     for (const p of [...frontDeskPages, ...adminOnlyPages]) {

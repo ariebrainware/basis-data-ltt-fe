@@ -133,7 +133,8 @@ export function canViewFinance(role: string | null | undefined): boolean {
 /**
  * Which roles may open each page. Mirrors the backend permissions
  * (basis-data-ltt main.go): Admin is the master account; Front Desk handles
- * patients and treatment sessions; Back Office handles finance, stock and HR.
+ * patients, treatment sessions and payments (transactions); Back Office handles
+ * finance, stock and HR.
  */
 export const ROUTE_ROLES: Record<string, readonly string[]> = {
   '/patient': [ROLES.SUPER_ADMIN, ROLES.FRONT_DESK],
@@ -144,7 +145,7 @@ export const ROUTE_ROLES: Record<string, readonly string[]> = {
   '/disease': [ROLES.SUPER_ADMIN],
   '/pricing': [ROLES.SUPER_ADMIN, ROLES.BACK_OFFICE],
   '/item': [ROLES.SUPER_ADMIN, ROLES.BACK_OFFICE],
-  '/transaction': [ROLES.SUPER_ADMIN, ROLES.BACK_OFFICE],
+  '/transaction': [ROLES.SUPER_ADMIN, ROLES.FRONT_DESK, ROLES.BACK_OFFICE],
   '/expense': [ROLES.SUPER_ADMIN, ROLES.BACK_OFFICE],
   '/employee': [ROLES.SUPER_ADMIN, ROLES.BACK_OFFICE],
   '/hr/attendance': [ROLES.SUPER_ADMIN, ROLES.BACK_OFFICE],
