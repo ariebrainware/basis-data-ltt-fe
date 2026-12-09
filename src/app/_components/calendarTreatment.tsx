@@ -36,6 +36,7 @@ import { useFetchTreatment } from '../_hooks/useFetchTreatment'
 import TableTreatment from './tableTreatment'
 import Pagination from './pagination'
 import { apiFetch } from '../_functions/apiFetch'
+import { canManageFrontDesk } from '../_functions/userRole'
 
 export const INDONESIAN_MONTHS = [
   'Januari',
@@ -350,7 +351,7 @@ export default function CalendarTreatment({
             </Button>
 
             {/* Action: Add Treatment (super_admin) */}
-            {userRole === 'super_admin' && (
+            {canManageFrontDesk(userRole) && (
               <Button
                 className="flex items-center gap-2 bg-indigo-600 text-white shadow-sm hover:bg-indigo-700"
                 size="sm"
@@ -550,7 +551,7 @@ export default function CalendarTreatment({
                           )}
 
                           {/* Quick Add Button in cell for super_admin */}
-                          {userRole === 'super_admin' && (
+                          {canManageFrontDesk(userRole) && (
                             <button
                               type="button"
                               title={`Jadwalkan penanganan pada ${formatIndonesianDate(dayDateStr)}`}
@@ -669,7 +670,7 @@ export default function CalendarTreatment({
                     />
                   </div>
 
-                  {userRole === 'super_admin' && (
+                  {canManageFrontDesk(userRole) && (
                     <Button
                       size="sm"
                       className="flex items-center justify-center gap-1.5 bg-indigo-600 text-white hover:bg-indigo-700"

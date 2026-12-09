@@ -16,7 +16,7 @@ import Pagination from '../_components/pagination'
 import MegaMenuDefault from '../_components/megaMenu'
 import TableTreatment from '../_components/tableTreatment'
 import { TreatmentType } from '../_types/treatment'
-import { useUserRole } from '../_functions/userRole'
+import { canManageFrontDesk, useUserRole } from '../_functions/userRole'
 import { useFetchTreatment } from '../_hooks/useFetchTreatment'
 
 export default function ListTreatment() {
@@ -97,7 +97,7 @@ export default function ListTreatment() {
               </Typography>
             </div>
             <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
-              {userRole === 'super_admin' && (
+              {canManageFrontDesk(userRole) && (
                 <Button
                   className="flex items-center gap-3"
                   size="sm"
