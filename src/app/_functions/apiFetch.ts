@@ -36,7 +36,8 @@ export async function apiFetch(
 
   // The session travels in the API's HttpOnly cookie. Third-party absolute
   // URLs never get it; /login needs it so the browser stores the new cookie.
-  const sameApi = !path.startsWith('http') || path.startsWith(getApiHost())
+  const sameApi =
+    !path.startsWith('http') || new URL(path).origin === new URL(getApiHost()).origin
   const credentials: RequestCredentials =
     init.credentials ?? (sameApi ? 'include' : 'omit')
 
