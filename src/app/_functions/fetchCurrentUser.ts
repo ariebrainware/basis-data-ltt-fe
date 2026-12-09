@@ -1,5 +1,5 @@
 import { getApiHost } from './apiHost'
-import { getSessionToken } from './sessionToken'
+import { hasSession } from './sessionToken'
 
 /**
  * Fallback function to fetch current user's ID from the backend
@@ -28,8 +28,7 @@ export async function fetchCurrentUserId(): Promise<string | null> {
       process.env.NEXT_PUBLIC_CURRENT_USER_ENDPOINT || '/user/me'
 
     // Validate that session token is available before making the request
-    const sessionToken = getSessionToken()
-    if (!sessionToken) {
+    if (!hasSession()) {
       console.error(
         '[fetchCurrentUserId] No session token available. Cannot fetch user ID.'
       )
@@ -39,10 +38,10 @@ export async function fetchCurrentUserId(): Promise<string | null> {
     const response = await fetch(`${getApiHost()}${CURRENT_USER_ENDPOINT}`, {
       method: 'GET',
       mode: 'cors',
+      credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
-        'session-token': sessionToken,
       },
     })
 

@@ -19,8 +19,8 @@ describe('Home Page (/)', () => {
     window.localStorage.clear()
   })
 
-  test('redirects to /dashboard if already logged in (session-token exists)', () => {
-    window.localStorage.setItem('session-token', 'mock-session-token')
+  test('redirects to /dashboard if already logged in (session marker exists)', () => {
+    window.localStorage.setItem('logged-in', '1')
 
     render(<Home />)
 

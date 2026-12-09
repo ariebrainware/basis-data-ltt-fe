@@ -1,3 +1,5 @@
+import { clearSessionMarker } from './sessionToken'
+
 export function UnauthorizedAccess(router?: {
   replace?: (p: string) => void
   push?: (p: string) => void
@@ -8,7 +10,7 @@ export function UnauthorizedAccess(router?: {
       window.localStorage.getItem('__E2E_TEST__') === '1'
     // Always clear session-related storage
     try {
-      localStorage.removeItem('session-token')
+      clearSessionMarker()
       localStorage.removeItem('user-role')
       localStorage.removeItem('user-name')
       localStorage.removeItem('user-id')

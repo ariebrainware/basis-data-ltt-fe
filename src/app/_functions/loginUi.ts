@@ -1,3 +1,4 @@
+import { markSessionActive } from './sessionToken'
 import Swal from 'sweetalert2'
 import 'sweetalert2/dist/sweetalert2.min.css'
 import { format as formatDate } from 'date-fns'
@@ -137,27 +138,18 @@ export async function handleErrorString(responseData: LoginResponseData) {
 }
 
 /**
- * Stores the user's session token and role in localStorage
- * @param tokenVal - The session token to store
+ * Records a successful login. The session token itself is never stored: the
+ * API keeps it in an HttpOnly cookie. Only non-secret display data is kept.
  * @param roleVal - The user's role (e.g., 'super_admin', 'therapist')
- * @returns void - No return value; exits early if token is invalid
+ * @param nameVal - The user's display name
  * @example
  * ```typescript
- * storeSession('abc123token', 'therapist')
- * // Sets localStorage['session-token'] = 'abc123token'
- * // Sets localStorage['user-role'] = 'therapist'
+ * storeSession('therapist', 'Ana')
+ * // Sets localStorage['logged-in'] = '1' and localStorage['user-role'] = 'therapist'
  * ```
  */
-export function storeSession(
-  tokenVal: string,
-  roleVal?: string,
-  nameVal?: string
-) {
-  // Guard against storing invalid or empty tokens
-  if (typeof tokenVal !== 'string' || tokenVal.trim() === '') {
-    return
-  }
-  localStorage.setItem('session-token', tokenVal)
+export function storeSession(roleVal?: string, nameVal?: string) {
+  markSessionActive()
   if (roleVal) localStorage.setItem('user-role', roleVal)
   if (nameVal && nameVal.trim()) {
     localStorage.setItem('user-name', nameVal.trim())

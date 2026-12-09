@@ -53,6 +53,9 @@ describe('viewAttachment helper functions', () => {
     expect(isMimeTypeViewable('image/webp')).toBe(true)
     expect(isMimeTypeViewable('image/heic')).toBe(false)
     expect(isMimeTypeViewable('image/heif')).toBe(false)
+    // SVG can carry script and would run with this app's origin from a blob: URL
+    expect(isMimeTypeViewable('image/svg+xml')).toBe(false)
+    expect(isMimeTypeViewable('text/html')).toBe(false)
     expect(isMimeTypeViewable('application/octet-stream')).toBe(false)
     expect(isMimeTypeViewable(undefined)).toBe(false)
   })
@@ -103,9 +106,7 @@ describe('viewAttachment', () => {
     )
   })
 
-  test('fetches attachment with session-token header and creates blob URL with correct mime and title', async () => {
-    window.localStorage.setItem('session-token', 'my-auth-token')
-
+  test('fetches attachment with the session cookie only and creates blob URL with correct mime and title', async () => {
     const mockBlob = new Blob(['sample pdf content'], {
       type: 'application/pdf',
     })
@@ -123,14 +124,7 @@ describe('viewAttachment', () => {
 
     expect(global.fetch).toHaveBeenCalledWith(
       'https://localhost:19091/uploads/attachments/receipt.pdf',
-      {
-        method: 'GET',
-        headers: {
-          'session-token': 'my-auth-token',
-          Authorization: 'Bearer my-auth-token',
-        },
-        credentials: 'include',
-      }
+      { method: 'GET', credentials: 'include' }
     )
 
     expect(URL.createObjectURL).toHaveBeenCalled()
@@ -143,7 +137,6 @@ describe('viewAttachment', () => {
   })
 
   test('falls back to element click with link.download set to resolved filename when window.open is blocked', async () => {
-    window.localStorage.setItem('session-token', 'my-auth-token')
     window.open = jest.fn().mockReturnValue(null) // Popup blocked
 
     let downloadedFilename = ''
@@ -169,8 +162,6 @@ describe('viewAttachment', () => {
   })
 
   test('downloads directly with proper extension for non-inline formats like HEIC', async () => {
-    window.localStorage.setItem('session-token', 'my-auth-token')
-
     let downloadedFilename = ''
     const clickSpy = jest
       .spyOn(HTMLAnchorElement.prototype, 'click')
@@ -196,7 +187,6 @@ describe('viewAttachment', () => {
   })
 
   test('resolves filename extension from content-type header when path is missing extension', async () => {
-    window.localStorage.setItem('session-token', 'my-auth-token')
     window.open = jest.fn().mockReturnValue(null)
 
     let downloadedFilename = ''
@@ -220,97 +210,27 @@ describe('viewAttachment', () => {
     clickSpy.mockRestore()
   })
 
-  test('retries with session-token only when initial fetch returns 401/403 (therapist CORS/auth fallback)', async () => {
-    window.localStorage.setItem('session-token', 'therapist-token')
-
-    const mockBlob = new Blob(['pdf-data'], { type: 'application/pdf' })
-
-    global.fetch = jest
-      .fn()
-      .mockResolvedValueOnce({
-        ok: false,
-        status: 403,
-        statusText: 'Forbidden',
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        headers: new Headers({ 'content-type': 'application/pdf' }),
-        blob: jest.fn().mockResolvedValue(mockBlob),
-      })
+  test('does not retry or send a token header when the server refuses (401/403)', async () => {
+    global.fetch = jest.fn().mockResolvedValueOnce({
+      ok: false,
+      status: 403,
+      statusText: 'Forbidden',
+    })
 
     const result = await viewAttachment(
       'uploads/attachments/therapist_scan.pdf'
     )
 
-    expect(global.fetch).toHaveBeenCalledTimes(2)
-    // First call has Authorization and credentials: include
-    expect(global.fetch).toHaveBeenNthCalledWith(
-      1,
+    expect(global.fetch).toHaveBeenCalledTimes(1)
+    expect(global.fetch).toHaveBeenCalledWith(
       'https://localhost:19091/uploads/attachments/therapist_scan.pdf',
-      {
-        method: 'GET',
-        headers: {
-          'session-token': 'therapist-token',
-          Authorization: 'Bearer therapist-token',
-        },
-        credentials: 'include',
-      }
+      { method: 'GET', credentials: 'include' }
     )
-    // Retry call has only session-token without credentials or Authorization
-    expect(global.fetch).toHaveBeenNthCalledWith(
-      2,
-      'https://localhost:19091/uploads/attachments/therapist_scan.pdf',
-      {
-        method: 'GET',
-        headers: {
-          'session-token': 'therapist-token',
-        },
-      }
-    )
-
-    expect(result).toBe('blob:http://localhost/1234')
-    expect(window.open).toHaveBeenCalledWith(
-      'blob:http://localhost/1234',
-      '_blank',
-      'noopener,noreferrer'
-    )
-  })
-
-  test('retries with session-token fetch when initial fetch throws network/CORS error', async () => {
-    window.localStorage.setItem('session-token', 'therapist-token')
-
-    const mockBlob = new Blob(['pdf-data'], { type: 'application/pdf' })
-
-    global.fetch = jest
-      .fn()
-      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        headers: new Headers({ 'content-type': 'application/pdf' }),
-        blob: jest.fn().mockResolvedValue(mockBlob),
-      })
-
-    const result = await viewAttachment('uploads/attachments/public_doc.pdf')
-
-    expect(global.fetch).toHaveBeenCalledTimes(2)
-    expect(global.fetch).toHaveBeenNthCalledWith(
-      2,
-      'https://localhost:19091/uploads/attachments/public_doc.pdf',
-      {
-        method: 'GET',
-        headers: {
-          'session-token': 'therapist-token',
-        },
-      }
-    )
-    expect(result).toBe('blob:http://localhost/1234')
+    expect(result).toBeUndefined()
+    expect(window.alert).toHaveBeenCalled()
   })
 
   test('shows alert when all fetch attempts fail with network or CORS errors', async () => {
-    window.localStorage.setItem('session-token', 'therapist-token')
-
     global.fetch = jest
       .fn()
       .mockRejectedValueOnce(new TypeError('Failed to fetch'))
@@ -410,8 +330,6 @@ describe('downloadAttachment', () => {
   })
 
   test('downloads remote attachment setting link.download to resolved filename with extension', async () => {
-    window.localStorage.setItem('session-token', 'valid-token')
-
     let downloadedFilename = ''
     const clickSpy = jest
       .spyOn(HTMLAnchorElement.prototype, 'click')
@@ -431,13 +349,7 @@ describe('downloadAttachment', () => {
 
     expect(global.fetch).toHaveBeenCalledWith(
       'https://localhost:19091/storage/attachments/receipt_2026.jpg',
-      expect.objectContaining({
-        method: 'GET',
-        headers: {
-          'session-token': 'valid-token',
-          Authorization: 'Bearer valid-token',
-        },
-      })
+      { method: 'GET', credentials: 'include' }
     )
 
     expect(clickSpy).toHaveBeenCalled()
@@ -445,36 +357,13 @@ describe('downloadAttachment', () => {
     clickSpy.mockRestore()
   })
 
-  test('retries download with session-token fetch on error', async () => {
-    window.localStorage.setItem('session-token', 'valid-token')
-
-    let downloadedFilename = ''
-    const clickSpy = jest
-      .spyOn(HTMLAnchorElement.prototype, 'click')
-      .mockImplementation(function (this: HTMLAnchorElement) {
-        downloadedFilename = this.download
-      })
-
-    const mockBlob = new Blob(['sample receipt content'])
-    global.fetch = jest
-      .fn()
-      .mockResolvedValueOnce({
-        ok: false,
-        status: 403,
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        headers: new Headers({ 'content-type': 'image/jpeg' }),
-        blob: jest.fn().mockResolvedValue(mockBlob),
-      })
+  test('does not retry a refused download', async () => {
+    global.fetch = jest.fn().mockResolvedValueOnce({ ok: false, status: 403 })
 
     await downloadAttachment('storage/attachments/receipt_2026.jpg')
 
-    expect(global.fetch).toHaveBeenCalledTimes(2)
-    expect(clickSpy).toHaveBeenCalled()
-    expect(downloadedFilename).toBe('receipt_2026.jpg')
-    clickSpy.mockRestore()
+    expect(global.fetch).toHaveBeenCalledTimes(1)
+    expect(window.alert).toHaveBeenCalled()
   })
 
   test('alerts on download error', async () => {

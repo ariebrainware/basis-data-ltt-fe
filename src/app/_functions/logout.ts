@@ -1,5 +1,5 @@
 import { getApiHost } from './apiHost'
-import { getSessionToken } from './sessionToken'
+import { clearSessionMarker } from './sessionToken'
 
 /**
  * Perform logout by calling the logout API endpoint and cleaning up local storage.
@@ -17,10 +17,10 @@ export async function logout(): Promise<void> {
     const response = await fetch(`${getApiHost()}/logout`, {
       method: 'DELETE',
       mode: 'cors',
+      credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
-        'session-token': getSessionToken(),
       },
     })
     if (!response.ok) {
@@ -32,7 +32,7 @@ export async function logout(): Promise<void> {
   }
 
   // Clear local storage
-  localStorage.removeItem('session-token')
+  clearSessionMarker()
   localStorage.removeItem('user-role')
   localStorage.removeItem('user-name')
   localStorage.removeItem('user-id')

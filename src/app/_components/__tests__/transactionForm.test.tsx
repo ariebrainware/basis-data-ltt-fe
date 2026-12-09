@@ -458,7 +458,6 @@ describe('TransactionForm', () => {
       .fn()
       .mockReturnValue('blob:http://localhost/mock')
     URL.revokeObjectURL = jest.fn()
-    window.localStorage.setItem('session-token', 'test-token')
     ;(global.fetch as any) = jest.fn().mockResolvedValue({
       ok: true,
       blob: async () => new Blob(['pdf content']),
@@ -493,11 +492,7 @@ describe('TransactionForm', () => {
         expect.stringContaining(
           'storage/attachments/1789201450665503000_IMG_2438.JPG'
         ),
-        expect.objectContaining({
-          headers: expect.objectContaining({
-            'session-token': 'test-token',
-          }),
-        })
+        { method: 'GET', credentials: 'include' }
       )
     })
 
@@ -513,7 +508,6 @@ describe('TransactionForm', () => {
       .fn()
       .mockReturnValue('blob:http://localhost/mock-download')
     URL.revokeObjectURL = jest.fn()
-    window.localStorage.setItem('session-token', 'test-token')
     ;(global.fetch as any) = jest.fn().mockResolvedValue({
       ok: true,
       blob: async () => new Blob(['image content']),
@@ -552,11 +546,7 @@ describe('TransactionForm', () => {
         expect.stringContaining(
           'storage/attachments/1789201450665503000_IMG_2438.JPG'
         ),
-        expect.objectContaining({
-          headers: expect.objectContaining({
-            'session-token': 'test-token',
-          }),
-        })
+        { method: 'GET', credentials: 'include' }
       )
       expect(clickSpy).toHaveBeenCalled()
       expect(downloadedFilename).toBe('1789201450665503000_IMG_2438.JPG')

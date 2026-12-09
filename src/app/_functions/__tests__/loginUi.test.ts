@@ -73,20 +73,13 @@ describe('loginUi functions', () => {
   })
 
   describe('storeSession', () => {
-    test('stores token, role and name in localStorage', () => {
-      storeSession('test-token-123', 'super_admin', 'Budi Santoso')
+    test('marks the session and stores role and name, never a token', () => {
+      storeSession('super_admin', 'Budi Santoso')
 
-      expect(window.localStorage.getItem('session-token')).toBe(
-        'test-token-123'
-      )
+      expect(window.localStorage.getItem('logged-in')).toBe('1')
+      expect(window.localStorage.getItem('session-token')).toBeNull()
       expect(window.localStorage.getItem('user-role')).toBe('super_admin')
       expect(window.localStorage.getItem('user-name')).toBe('Budi Santoso')
-    })
-
-    test('does not store empty token', () => {
-      storeSession('', 'super_admin')
-
-      expect(window.localStorage.getItem('session-token')).toBeNull()
     })
   })
 

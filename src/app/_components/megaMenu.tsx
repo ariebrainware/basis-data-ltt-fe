@@ -39,6 +39,7 @@ import {
 import { useUserName, setUserName } from '../_functions/userName'
 import { fetchUserProfile } from '../_functions/profileService'
 import { logout } from '../_functions/logout'
+import { hasSession } from '../_functions/sessionToken'
 
 // Workaround: Material Tailwind's `Typography` props typing requires many
 // event-related props in every usage. Cast to `any` so we can use the
@@ -461,10 +462,7 @@ export default function MegaMenuDefault() {
     const t = setTimeout(() => {
       setMounted(true)
       // Check if user-name is not in cache yet
-      if (
-        !localStorage.getItem('user-name') &&
-        localStorage.getItem('session-token')
-      ) {
+      if (!localStorage.getItem('user-name') && hasSession()) {
         const USER_ENDPOINT =
           process.env.NEXT_PUBLIC_CURRENT_USER_ENDPOINT || '/user'
         fetchUserProfile({ endpoint: USER_ENDPOINT, router })

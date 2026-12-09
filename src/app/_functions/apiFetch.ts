@@ -1,16 +1,4 @@
 import { getApiHost } from './apiHost'
-import { getSessionToken } from './sessionToken'
-
-const PUBLIC_AUTH_PATHS = new Set(['/login', '/register'])
-
-function isPublicAuthPath(path: string): boolean {
-  // Only inspect relative app API paths; absolute URLs may be third-party.
-  if (path.startsWith('http://') || path.startsWith('https://')) return false
-
-  const normalized = path.startsWith('/') ? path : `/${path}`
-  const pathOnly = normalized.split('?')[0]
-  return PUBLIC_AUTH_PATHS.has(pathOnly)
-}
 
 function normalizeHeaders(headers?: HeadersInit): Record<string, string> {
   const out: Record<string, string> = {}
@@ -30,15 +18,8 @@ export async function apiFetch(
   init: RequestInit = {}
 ): Promise<Response> {
   const url = path.startsWith('http') ? path : `${getApiHost()}${path}`
-  const sessionToken = getSessionToken()
-  const allowAuthHeaders = !isPublicAuthPath(path)
-
   const defaultHeaders: Record<string, string> = {
     Accept: 'application/json',
-  }
-
-  if (allowAuthHeaders && sessionToken) {
-    defaultHeaders['session-token'] = sessionToken
   }
 
   const incoming = normalizeHeaders(init.headers)
@@ -53,5 +34,21 @@ export async function apiFetch(
     headers['Content-Type'] = 'application/json'
   }
 
-  return fetch(url, { ...init, headers })
+  // The session travels in the API's HttpOnly cookie. Third-party absolute
+  // URLs never get it; /login needs it so the browser stores the new cookie.
+  const sameApi = !/^https?:/i.test(path) || isApiOrigin(path)
+  const credentials: RequestCredentials =
+    init.credentials ?? (sameApi ? 'include' : 'omit')
+
+  return fetch(url, { ...init, headers, credentials })
+}
+
+// Compare parsed origins, not string prefixes: https://api.example.com.evil.test
+// must not count as https://api.example.com. Unparseable URLs get no cookies.
+function isApiOrigin(absoluteUrl: string): boolean {
+  try {
+    return new URL(absoluteUrl).origin === new URL(getApiHost()).origin
+  } catch {
+    return false
+  }
 }
