@@ -15,6 +15,42 @@ import { LoginResponseData } from '../_types/login'
  * // Shows modal: "Your account is locked until 2024/01/01 12:00"
  * ```
  */
+/** True when the login was refused because an admin deactivated the account. */
+export function isAccountDeactivatedResponse(
+  responseData: { error?: unknown } | null | undefined
+): boolean {
+  return responseData?.error === 'account deactivated'
+}
+
+export const ACCOUNT_DEACTIVATED_MESSAGE =
+  'Akun Anda telah dinonaktifkan. Silakan hubungi Super Admin.'
+
+export async function showAccountDeactivatedModal() {
+  await Swal.fire({
+    icon: 'error',
+    title: 'Akun Dinonaktifkan',
+    text: ACCOUNT_DEACTIVATED_MESSAGE,
+  })
+}
+
+/** True when the backend's /login rate limiter refused the request. */
+export function isRateLimitedResponse(
+  responseData: { error?: unknown } | null | undefined
+): boolean {
+  return responseData?.error === 'rate limit exceeded'
+}
+
+export const RATE_LIMITED_MESSAGE =
+  'Terlalu banyak percobaan login. Silakan coba lagi dalam 15 menit.'
+
+export async function showRateLimitedModal() {
+  await Swal.fire({
+    icon: 'warning',
+    title: 'Terlalu Banyak Percobaan',
+    text: RATE_LIMITED_MESSAGE,
+  })
+}
+
 export async function showAccountLockedModal(lockedField: string) {
   let lockedDate: Date | null = null
   try {

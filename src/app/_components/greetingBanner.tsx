@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
-import { useUserRole } from '../_functions/userRole'
+import { formatRoleLabel, useUserRole } from '../_functions/userRole'
 import { useUserName, setUserName } from '../_functions/userName'
 import { fetchUserProfile } from '../_functions/profileService'
 import { useRouter } from 'next/navigation'
@@ -29,13 +29,7 @@ export function getTimeGreeting(hour: number = new Date().getHours()): {
   return { text: 'Selamat Malam', period: 'malam' }
 }
 
-export function formatRoleLabel(role: string | null): string {
-  if (!role) return 'Pengguna'
-  const lower = role.toLowerCase().trim()
-  if (lower === 'super_admin' || lower === 'admin') return 'Super Admin'
-  if (lower === 'therapist') return 'Terapis'
-  return role.charAt(0).toUpperCase() + role.slice(1)
-}
+export { formatRoleLabel }
 
 export default function GreetingBanner() {
   const router = useRouter()

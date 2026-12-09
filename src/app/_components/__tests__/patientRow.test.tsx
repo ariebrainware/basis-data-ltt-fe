@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import Patient from '../patientRow'
 import { PatientType } from '../../_types/patient'
 import { apiFetch } from '../../_functions/apiFetch'
+import { useUserRole } from '../../_functions/userRole'
 
 jest.mock('next/navigation', () => ({
   useRouter: () => ({
@@ -23,6 +24,7 @@ jest.mock('../../_functions/apiFetch', () => ({
 
 jest.mock('../../_functions/userRole', () => ({
   isAdmin: jest.fn(() => true),
+  useUserRole: jest.fn(() => 'super_admin'),
 }))
 
 // Mock PatientTreatmentHistory
@@ -167,5 +169,25 @@ describe('Patient Row Component', () => {
         screen.getByTestId('patient-treatment-history')
       ).toBeInTheDocument()
     })
+  })
+
+  it('shows the delete button to super admins only', () => {
+    const renderRow = () =>
+      render(
+        <table>
+          <tbody>
+            <Patient {...mockPatient} />
+          </tbody>
+        </table>
+      )
+
+    const { unmount } = renderRow()
+    expect(screen.getByLabelText('Delete patient')).toBeInTheDocument()
+    unmount()
+
+    ;(useUserRole as jest.Mock).mockReturnValue('front_desk')
+    renderRow()
+    expect(screen.queryByLabelText('Delete patient')).not.toBeInTheDocument()
+    ;(useUserRole as jest.Mock).mockReturnValue('super_admin')
   })
 })

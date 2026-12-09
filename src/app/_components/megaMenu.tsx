@@ -26,11 +26,16 @@ import {
   ArrowRightOnRectangleIcon,
   HomeIcon,
   ClockIcon,
+  KeyIcon,
   CalendarDaysIcon,
 } from '@heroicons/react/24/outline'
 import { HeartIcon } from '@heroicons/react/24/solid'
 import { SquaresPlusIcon, UserGroupIcon } from '@heroicons/react/24/solid'
-import { useUserRole } from '../_functions/userRole'
+import {
+  formatRoleLabel,
+  ROUTE_ROLES,
+  useUserRole,
+} from '../_functions/userRole'
 import { useUserName, setUserName } from '../_functions/userName'
 import { fetchUserProfile } from '../_functions/profileService'
 import { logout } from '../_functions/logout'
@@ -42,18 +47,18 @@ import { hasSession } from '../_functions/sessionToken'
 const Typography: any = RawTypography
 const IconButton: any = RawIconButton
 
-type NavGroup = 'Klinik' | 'HR'
+type NavGroup = 'Klinik' | 'HR' | 'Admin'
 
 interface NavMenuItem {
   title: string
   description: string
   icon: React.ElementType
   url: string
-  roles: string[]
+  roles: readonly string[]
   group: NavGroup
 }
 
-const NAV_GROUPS: NavGroup[] = ['Klinik', 'HR']
+const NAV_GROUPS: NavGroup[] = ['Klinik', 'HR', 'Admin']
 
 const navListMenuItems: NavMenuItem[] = [
   {
@@ -61,7 +66,7 @@ const navListMenuItems: NavMenuItem[] = [
     description: 'Halaman untuk manajemen pasien',
     icon: SquaresPlusIcon,
     url: '/patient',
-    roles: ['super_admin'],
+    roles: ROUTE_ROLES['/patient'],
     group: 'Klinik',
   },
   {
@@ -69,7 +74,7 @@ const navListMenuItems: NavMenuItem[] = [
     description: 'Halaman manajemen terapis',
     icon: UserGroupIcon,
     url: '/therapist',
-    roles: ['super_admin'],
+    roles: ROUTE_ROLES['/therapist'],
     group: 'Klinik',
   },
   {
@@ -77,7 +82,7 @@ const navListMenuItems: NavMenuItem[] = [
     description: 'Halaman manajemen penyakit',
     icon: DocumentTextIcon,
     url: '/disease',
-    roles: ['super_admin'],
+    roles: ROUTE_ROLES['/disease'],
     group: 'Klinik',
   },
   {
@@ -85,7 +90,7 @@ const navListMenuItems: NavMenuItem[] = [
     description: 'Halaman untuk penanganan pasien',
     icon: HeartIcon,
     url: '/treatment',
-    roles: ['super_admin'],
+    roles: ROUTE_ROLES['/treatment'],
     group: 'Klinik',
   },
   {
@@ -93,7 +98,7 @@ const navListMenuItems: NavMenuItem[] = [
     description: 'Halaman manajemen harga layanan',
     icon: CurrencyDollarIcon,
     url: '/pricing',
-    roles: ['super_admin'],
+    roles: ROUTE_ROLES['/pricing'],
     group: 'Klinik',
   },
   {
@@ -101,7 +106,7 @@ const navListMenuItems: NavMenuItem[] = [
     description: 'Halaman manajemen item',
     icon: CubeIcon,
     url: '/item',
-    roles: ['super_admin'],
+    roles: ROUTE_ROLES['/item'],
     group: 'Klinik',
   },
   {
@@ -109,7 +114,7 @@ const navListMenuItems: NavMenuItem[] = [
     description: 'Halaman transaksi (hanya ubah data)',
     icon: ReceiptPercentIcon,
     url: '/transaction',
-    roles: ['super_admin'],
+    roles: ROUTE_ROLES['/transaction'],
     group: 'Klinik',
   },
   {
@@ -117,7 +122,7 @@ const navListMenuItems: NavMenuItem[] = [
     description: 'Halaman manajemen pengeluaran',
     icon: BanknotesIcon,
     url: '/expense',
-    roles: ['super_admin'],
+    roles: ROUTE_ROLES['/expense'],
     group: 'Klinik',
   },
   {
@@ -125,7 +130,7 @@ const navListMenuItems: NavMenuItem[] = [
     description: 'Lihat dan lengkapi penanganan pasien',
     icon: HeartIcon,
     url: '/therapist/treatment',
-    roles: ['therapist'],
+    roles: ROUTE_ROLES['/therapist/treatment'],
     group: 'Klinik',
   },
   {
@@ -133,7 +138,7 @@ const navListMenuItems: NavMenuItem[] = [
     description: 'Halaman manajemen karyawan',
     icon: UserGroupIcon,
     url: '/employee',
-    roles: ['super_admin'],
+    roles: ROUTE_ROLES['/employee'],
     group: 'HR',
   },
   {
@@ -141,7 +146,7 @@ const navListMenuItems: NavMenuItem[] = [
     description: 'Impor mesin absensi dan rekap kehadiran',
     icon: ClockIcon,
     url: '/hr/attendance',
-    roles: ['super_admin'],
+    roles: ROUTE_ROLES['/hr/attendance'],
     group: 'HR',
   },
   {
@@ -149,18 +154,18 @@ const navListMenuItems: NavMenuItem[] = [
     description: 'Cuti tahunan, sakit, dan tanpa gaji',
     icon: CalendarDaysIcon,
     url: '/hr/leave',
-    roles: ['super_admin'],
+    roles: ROUTE_ROLES['/hr/leave'],
     group: 'HR',
   },
+  {
+    title: 'Pengguna',
+    description: 'Atur peran dan hak akses akun',
+    icon: KeyIcon,
+    url: '/user',
+    roles: ROUTE_ROLES['/user'],
+    group: 'Admin',
+  },
 ]
-
-function formatRoleLabel(role: string | null): string {
-  if (!role) return 'Pengguna'
-  const lower = role.toLowerCase().trim()
-  if (lower === 'super_admin' || lower === 'admin') return 'Super Admin'
-  if (lower === 'therapist') return 'Terapis'
-  return role.charAt(0).toUpperCase() + role.slice(1)
-}
 
 function NavListMenu() {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false)
@@ -241,7 +246,7 @@ function NavListMenu() {
           offset={{ mainAxis: 20 }}
           placement="bottom"
         >
-          {(userRole === 'super_admin' || userRole === 'therapist') && (
+          {filteredMenuItems.length > 0 && (
             <MenuHandler>
               <Typography as="div" variant="small" className="font-medium">
                 <ListItem
@@ -293,7 +298,7 @@ function NavListMenu() {
 
       {/* Mobile Menu */}
       <div className="block lg:hidden">
-        {(userRole === 'super_admin' || userRole === 'therapist') && (
+        {filteredMenuItems.length > 0 && (
           <Typography as="div" variant="small" className="font-medium">
             <ListItem
               className="flex items-center gap-2 py-2 pr-4 font-medium text-gray-900"
