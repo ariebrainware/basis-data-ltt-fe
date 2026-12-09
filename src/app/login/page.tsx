@@ -203,14 +203,9 @@ export default function Login() {
         return null
       }
 
-      if (!responseData?.data?.token) {
-        setMessage('Invalid email or password.')
-        setShowVariantAlert(true)
-        await showGenericLoginError('Invalid email or password.')
-        return null
-      }
-
-      await handleSuccessfulLogin(responseData, router, passwordVal)
+      // Success is the 2xx status: the session itself arrives as an HttpOnly
+      // cookie the page cannot read, so a token in the body is not required.
+      await handleSuccessfulLogin(responseData ?? {}, router, passwordVal)
       return response
     } catch (error) {
       if (process.env.NODE_ENV !== 'production') {
@@ -236,7 +231,6 @@ export default function Login() {
     router: AppRouterInstance,
     passwordVal: string
   ) {
-    const token = responseData.data?.token
     const role = responseData.data?.role
     const userName = getUserNameFromResponse(responseData)
     const userId = getUserIdFromResponse(responseData)
@@ -244,7 +238,6 @@ export default function Login() {
     if (process.env.NODE_ENV !== 'production')
       console.log('userId', userId, 'role', role, 'userName', userName)
 
-    if (!token) return
     storeSession(role, userName)
     if (
       isDefaultPassword(passwordVal) ||

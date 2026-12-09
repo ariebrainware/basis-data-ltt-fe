@@ -257,6 +257,14 @@ describe('Login Page', () => {
     fireEvent.submit(form)
   }
 
+  test('a 2xx login without a token in the body still signs in (cookie session)', async () => {
+    await submitLogin('a-strong-password', { token: undefined })
+    await waitFor(() => {
+      expect(window.localStorage.getItem('logged-in')).toBe('1')
+    })
+    expect(window.localStorage.getItem('session-token')).toBeNull()
+  })
+
   test('forces password change when logging in with the default password', async () => {
     await submitLogin('LTT2025', {})
 

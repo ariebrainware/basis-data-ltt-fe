@@ -36,10 +36,19 @@ export async function apiFetch(
 
   // The session travels in the API's HttpOnly cookie. Third-party absolute
   // URLs never get it; /login needs it so the browser stores the new cookie.
-  const sameApi =
-    !path.startsWith('http') || new URL(path).origin === new URL(getApiHost()).origin
+  const sameApi = !/^https?:/i.test(path) || isApiOrigin(path)
   const credentials: RequestCredentials =
     init.credentials ?? (sameApi ? 'include' : 'omit')
 
   return fetch(url, { ...init, headers, credentials })
+}
+
+// Compare parsed origins, not string prefixes: https://api.example.com.evil.test
+// must not count as https://api.example.com. Unparseable URLs get no cookies.
+function isApiOrigin(absoluteUrl: string): boolean {
+  try {
+    return new URL(absoluteUrl).origin === new URL(getApiHost()).origin
+  } catch {
+    return false
+  }
 }

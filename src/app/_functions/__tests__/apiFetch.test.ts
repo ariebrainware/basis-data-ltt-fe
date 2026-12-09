@@ -27,4 +27,10 @@ describe('apiFetch', () => {
     const [, init] = (global.fetch as jest.Mock).mock.calls[0]
     expect(init.credentials).toBe('omit')
   })
+
+  test('does not send cookies to a look-alike host that starts with the API host', async () => {
+    await apiFetch('https://api.example.com.attacker.test/data')
+    const [, init] = (global.fetch as jest.Mock).mock.calls[0]
+    expect(init.credentials).toBe('omit')
+  })
 })
