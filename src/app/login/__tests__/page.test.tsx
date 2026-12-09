@@ -33,8 +33,8 @@ describe('Login Page', () => {
     window.localStorage.clear()
   })
 
-  test('redirects to /dashboard if already logged in (session-token exists)', () => {
-    window.localStorage.setItem('session-token', 'mock-existing-token')
+  test('redirects to /dashboard if already logged in (session marker exists)', () => {
+    window.localStorage.setItem('logged-in', '1')
 
     render(<Login />)
 
@@ -230,7 +230,7 @@ describe('Login Page', () => {
   })
 
   test('redirects logged-in user with pending password change to /profile', () => {
-    window.localStorage.setItem('session-token', 'mock-existing-token')
+    window.localStorage.setItem('logged-in', '1')
     window.localStorage.setItem('must-change-password', '1')
 
     render(<Login />)

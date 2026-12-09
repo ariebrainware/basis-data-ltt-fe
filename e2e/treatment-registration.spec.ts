@@ -6,7 +6,7 @@ test.describe('Treatment Registration', () => {
     // Set up mock session token and role before navigation to prevent client-side redirects
     await page.addInitScript(() => {
       try {
-        localStorage.setItem('session-token', 'mock-test-token')
+        localStorage.setItem('logged-in', '1')
         localStorage.setItem('__E2E_TEST__', '1')
         localStorage.setItem('user-role', 'admin')
       } catch {

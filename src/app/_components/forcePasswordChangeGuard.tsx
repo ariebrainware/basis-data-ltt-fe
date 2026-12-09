@@ -8,7 +8,7 @@ import {
   mustChangePassword,
   shouldRedirectToChangePassword,
 } from '../_functions/defaultPassword'
-import { getSessionToken } from '../_functions/sessionToken'
+import { hasSession } from '../_functions/sessionToken'
 
 /**
  * Keeps users that still use the default password on the change-password
@@ -20,7 +20,7 @@ export default function ForcePasswordChangeGuard() {
 
   useEffect(() => {
     if (!mustChangePassword()) return
-    if (!getSessionToken()) {
+    if (!hasSession()) {
       // Stale flag without a session: nothing to enforce.
       clearMustChangePassword()
       return

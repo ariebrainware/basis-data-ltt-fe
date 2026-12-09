@@ -94,9 +94,7 @@ test.describe('Login Page', () => {
   test('should redirect to dashboard if already logged in', async ({
     page,
   }) => {
-    await page.evaluate(() =>
-      localStorage.setItem('session-token', 'valid-mock-token')
-    )
+    await page.evaluate(() => localStorage.setItem('logged-in', '1'))
     try {
       await page.goto('/login', { waitUntil: 'commit' })
     } catch (err: any) {

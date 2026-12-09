@@ -1,5 +1,4 @@
 import { getAttachmentUrl } from './apiHost'
-import { getSessionToken } from './sessionToken'
 
 const EXTENSION_TO_MIME: Record<string, string> = {
   pdf: 'application/pdf',
@@ -93,7 +92,26 @@ export function isMimeTypeViewable(mimeType?: string): boolean {
 }
 
 /**
- * Fetches an attachment using authenticated HTTP headers and opens it via Blob URL.
+ * Fetches an attachment with the session cookie (HttpOnly, set at login).
+ * Throws when the request fails or the server refuses it.
+ */
+async function fetchAttachment(url: string): Promise<Response> {
+  let response: Response
+  try {
+    response = await fetch(url, { method: 'GET', credentials: 'include' })
+  } catch {
+    throw new Error('Failed to fetch attachment')
+  }
+  if (!response.ok) {
+    throw new Error(
+      `Failed to fetch attachment: ${response.status} ${response.statusText}`
+    )
+  }
+  return response
+}
+
+/**
+ * Fetches an attachment with the session cookie and opens it via Blob URL.
  * Preserves the file extension and proper MIME type so browsers render it inline
  * or save it with the correct extension.
  *
@@ -116,48 +134,8 @@ export async function viewAttachment(
   }
 
   const url = getAttachmentUrl(path)
-  const token = getSessionToken()
-  const headers: Record<string, string> = {}
-  if (token) {
-    headers['session-token'] = token
-    headers['Authorization'] = `Bearer ${token}`
-  }
-
   try {
-    let response: Response
-    try {
-      response = await fetch(url, {
-        method: 'GET',
-        headers,
-        credentials: 'include',
-      })
-      if (!response.ok && token) {
-        const retryRes = await fetch(url, {
-          method: 'GET',
-          headers: { 'session-token': token },
-        }).catch(() => null)
-        if (retryRes && retryRes.ok) {
-          response = retryRes
-        }
-      }
-    } catch {
-      // First fetch threw CORS/network error, retry with session-token only
-      const retryRes = await fetch(url, {
-        method: 'GET',
-        headers: token ? { 'session-token': token } : {},
-      }).catch(() => null)
-      if (retryRes && retryRes.ok) {
-        response = retryRes
-      } else {
-        throw new Error('Failed to fetch attachment')
-      }
-    }
-
-    if (!response.ok) {
-      throw new Error(
-        `Failed to fetch attachment: ${response.status} ${response.statusText}`
-      )
-    }
+    const response = await fetchAttachment(url)
 
     const blob = await response.blob()
     const contentType =
@@ -263,7 +241,7 @@ function dataUriToBlob(dataUri: string): { blob: Blob; mimeType?: string } {
 }
 
 /**
- * Fetches an attachment using authenticated HTTP headers and triggers a direct browser download,
+ * Fetches an attachment with the session cookie and triggers a direct browser download,
  * guaranteeing the file is saved with its proper name and file extension.
  *
  * @param path Relative or absolute path to the attachment
@@ -305,48 +283,7 @@ export async function downloadAttachment(
       throw new Error('Invalid attachment URL')
     }
 
-    const token = getSessionToken()
-    const headers: Record<string, string> = {}
-    if (token) {
-      headers['session-token'] = token
-      headers['Authorization'] = `Bearer ${token}`
-    }
-
-    let response: Response
-    try {
-      response = await fetch(url, {
-        method: 'GET',
-        headers,
-        credentials: 'include',
-      })
-      if (!response.ok && token) {
-        const retryRes = await fetch(url, {
-          method: 'GET',
-          headers: { 'session-token': token },
-        }).catch(() => null)
-        if (retryRes && retryRes.ok) {
-          response = retryRes
-        }
-      }
-    } catch {
-      const retryRes = token
-        ? await fetch(url, {
-            method: 'GET',
-            headers: { 'session-token': token },
-          }).catch(() => null)
-        : null
-      if (retryRes && retryRes.ok) {
-        response = retryRes
-      } else {
-        throw new Error('Failed to fetch attachment')
-      }
-    }
-
-    if (!response.ok) {
-      throw new Error(
-        `Failed to fetch attachment: ${response.status} ${response.statusText}`
-      )
-    }
+    const response = await fetchAttachment(url)
 
     const blob = await response.blob()
     const contentType =

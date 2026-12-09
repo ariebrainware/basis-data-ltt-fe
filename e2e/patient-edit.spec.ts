@@ -271,7 +271,7 @@ test.describe('Patient Edit Functionality', () => {
       // Set up admin user role in localStorage
       await page.evaluate(() => {
         localStorage.setItem('user-role', 'super_admin')
-        localStorage.setItem('session-token', 'mock-admin-token')
+        localStorage.setItem('logged-in', '1')
       })
 
       // Reload page to apply role
@@ -314,7 +314,7 @@ test.describe('Patient Edit Functionality', () => {
       // Set up therapist (non-admin) user role in localStorage
       await page.evaluate(() => {
         localStorage.setItem('user-role', 'therapist')
-        localStorage.setItem('session-token', 'mock-therapist-token')
+        localStorage.setItem('logged-in', '1')
       })
 
       // Reload page to apply role
@@ -368,7 +368,7 @@ test.describe('Patient Edit Functionality', () => {
       // Test 1: Admin user - patient_code should be in payload
       await page.evaluate(() => {
         localStorage.setItem('user-role', 'super_admin')
-        localStorage.setItem('session-token', 'mock-admin-token')
+        localStorage.setItem('logged-in', '1')
       })
 
       await page.reload()
@@ -431,7 +431,7 @@ test.describe('Patient Edit Functionality', () => {
 
       await page.evaluate(() => {
         localStorage.setItem('user-role', 'therapist')
-        localStorage.setItem('session-token', 'mock-therapist-token')
+        localStorage.setItem('logged-in', '1')
       })
 
       await page.goto('/patient')

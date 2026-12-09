@@ -6,7 +6,7 @@ test.describe.serial('Search and Filter Functionality', () => {
     // Use init script so storage is available before page navigations
     await page.addInitScript(() => {
       try {
-        localStorage.setItem('session-token', 'mock-test-token')
+        localStorage.setItem('logged-in', '1')
         // Mark this session as an E2E test run so the app can avoid automatic redirects
         localStorage.setItem('__E2E_TEST__', '1')
         localStorage.setItem('user-role', 'admin')
@@ -24,7 +24,7 @@ test.describe.serial('Search and Filter Functionality', () => {
       if (page.url().includes('/login')) {
         try {
           await page.evaluate(() => {
-            localStorage.setItem('session-token', 'mock-test-token')
+            localStorage.setItem('logged-in', '1')
             localStorage.setItem('user-role', 'admin')
           })
         } catch {
@@ -122,7 +122,7 @@ test.describe.serial('Search and Filter Functionality', () => {
       if (page.url().includes('/login')) {
         try {
           await page.evaluate(() => {
-            localStorage.setItem('session-token', 'mock-test-token')
+            localStorage.setItem('logged-in', '1')
             localStorage.setItem('user-role', 'admin')
           })
         } catch {}

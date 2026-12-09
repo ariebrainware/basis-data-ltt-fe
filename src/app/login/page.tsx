@@ -23,7 +23,7 @@ import {
 } from '../_functions/loginUi'
 import { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime'
 import { LoginResponseData } from '../_types/login'
-import { getSessionToken } from '../_functions/sessionToken'
+import { hasSession } from '../_functions/sessionToken'
 import {
   CHANGE_PASSWORD_ROUTE,
   isDefaultPassword,
@@ -220,19 +220,10 @@ export default function Login() {
     const userId = getUserIdFromResponse(responseData)
 
     if (process.env.NODE_ENV !== 'production')
-      console.log(
-        'token',
-        token,
-        'userId',
-        userId,
-        'role',
-        role,
-        'userName',
-        userName
-      )
+      console.log('userId', userId, 'role', role, 'userName', userName)
 
     if (!token) return
-    storeSession(token, role, userName)
+    storeSession(role, userName)
     if (
       isDefaultPassword(passwordVal) ||
       responseRequiresPasswordChange(responseData.data)
@@ -246,7 +237,7 @@ export default function Login() {
   }
 
   useEffect(() => {
-    if (getSessionToken()) {
+    if (hasSession()) {
       router.replace(getPostLoginRoute())
     }
   }, [router])

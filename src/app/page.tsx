@@ -4,13 +4,13 @@ import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import styles from './page.module.css'
 import Footer from './_components/footer'
-import { getSessionToken } from './_functions/sessionToken'
+import { hasSession } from './_functions/sessionToken'
 
 export default function Home() {
   const router = useRouter()
 
   useEffect(() => {
-    if (getSessionToken()) {
+    if (hasSession()) {
       router.replace('/dashboard')
     }
   }, [router])

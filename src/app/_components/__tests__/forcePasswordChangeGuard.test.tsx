@@ -17,13 +17,13 @@ describe('ForcePasswordChangeGuard', () => {
   })
 
   test('does nothing when no password change is pending', () => {
-    window.localStorage.setItem('session-token', 't')
+    window.localStorage.setItem('logged-in', '1')
     render(<ForcePasswordChangeGuard />)
     expect(mockReplace).not.toHaveBeenCalled()
   })
 
   test('redirects to /profile when password change is pending', () => {
-    window.localStorage.setItem('session-token', 't')
+    window.localStorage.setItem('logged-in', '1')
     window.localStorage.setItem('must-change-password', '1')
     render(<ForcePasswordChangeGuard />)
     expect(mockReplace).toHaveBeenCalledWith('/profile')
@@ -31,7 +31,7 @@ describe('ForcePasswordChangeGuard', () => {
 
   test('does not redirect when already on /profile', () => {
     mockPathname = '/profile'
-    window.localStorage.setItem('session-token', 't')
+    window.localStorage.setItem('logged-in', '1')
     window.localStorage.setItem('must-change-password', '1')
     render(<ForcePasswordChangeGuard />)
     expect(mockReplace).not.toHaveBeenCalled()

@@ -11,6 +11,7 @@ import {
   CalendarDaysIcon,
   SparklesIcon,
 } from '@heroicons/react/24/outline'
+import { hasSession } from '../_functions/sessionToken'
 
 export function getTimeGreeting(hour: number = new Date().getHours()): {
   text: string
@@ -62,10 +63,7 @@ export default function GreetingBanner() {
     }
 
     // If username not yet in cache, attempt background fetch
-    if (
-      !localStorage.getItem('user-name') &&
-      localStorage.getItem('session-token')
-    ) {
+    if (!localStorage.getItem('user-name') && hasSession()) {
       const USER_ENDPOINT =
         process.env.NEXT_PUBLIC_CURRENT_USER_ENDPOINT || '/user'
       fetchUserProfile({ endpoint: USER_ENDPOINT, router })
