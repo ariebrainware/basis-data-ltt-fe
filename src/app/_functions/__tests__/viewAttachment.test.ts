@@ -53,6 +53,9 @@ describe('viewAttachment helper functions', () => {
     expect(isMimeTypeViewable('image/webp')).toBe(true)
     expect(isMimeTypeViewable('image/heic')).toBe(false)
     expect(isMimeTypeViewable('image/heif')).toBe(false)
+    // SVG can carry script and would run with this app's origin from a blob: URL
+    expect(isMimeTypeViewable('image/svg+xml')).toBe(false)
+    expect(isMimeTypeViewable('text/html')).toBe(false)
     expect(isMimeTypeViewable('application/octet-stream')).toBe(false)
     expect(isMimeTypeViewable(undefined)).toBe(false)
   })

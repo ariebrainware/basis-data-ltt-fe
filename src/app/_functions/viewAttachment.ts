@@ -32,14 +32,15 @@ const MIME_TO_EXTENSION: Record<string, string> = {
   'text/csv': 'csv',
 }
 
-// MIME types that standard web browsers can render inline in a tab
+// MIME types that standard web browsers can render inline in a tab.
+// SVG is deliberately left out: a blob: URL runs with this app's origin, so a
+// scripted SVG opened inline could read the session token. SVGs download.
 const INLINE_VIEWABLE_MIMES = new Set([
   'application/pdf',
   'image/jpeg',
   'image/png',
   'image/webp',
   'image/gif',
-  'image/svg+xml',
   'text/plain',
 ])
 

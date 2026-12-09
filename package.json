@@ -21,7 +21,6 @@
     "@heroicons/react": "^2.2.0",
     "@material-tailwind/react": "^2.1.10",
     "@vercel/speed-insights": "^2.1.0",
-    "and": "^0.0.3",
     "date-fns": "^4.4.0",
     "flowbite": "^3.1.2",
     "iconoir-react": "^7.12.2",
@@ -66,7 +65,10 @@
       "brace-expansion@5": "^5.0.12",
       "js-yaml": "^4.3.2",
       "postcss-selector-parser": "^7.1.6",
-      "source-map-js": "^1.2.2"
+      "source-map-js": "^1.2.2",
+      "cross-spawn": "^7.1.1",
+      "glob@<14.0.6": "^14.0.6",
+      "minimatch@>=7 <11.0.10": "^11.0.10"
     }
   }
 }
