@@ -27,6 +27,7 @@ export default function Therapist({
   is_approved: isApproved,
   role: initialRole,
   commission = '',
+  night_shift: nightShift = false,
   onDataChange,
 }: TherapistType & { onDataChange?: () => void }) {
   const [open, setOpen] = React.useState(false)
@@ -85,6 +86,10 @@ export default function Therapist({
       document.querySelector<HTMLInputElement>('#commission')?.value ??
       commission
 
+    const night_shift_input =
+      document.querySelector<HTMLInputElement>('#night_shift')?.checked ??
+      nightShift
+
     if (!commission_input.trim()) {
       Swal.fire({
         text: 'Komisi terapis tidak boleh kosong.',
@@ -107,6 +112,7 @@ export default function Therapist({
         height: Number(height_input),
         role: role_input,
         commission: commission_input.trim(),
+        night_shift: night_shift_input,
       }),
     })
       .then((response) => {
@@ -188,6 +194,7 @@ export default function Therapist({
             role={role}
             is_approved={isApproved}
             commission={commission}
+            night_shift={nightShift}
             onRoleChange={handleRoleChange}
           />
         </DialogBody>
@@ -285,6 +292,11 @@ export default function Therapist({
             {commission && (
               <small className="font-sans text-xs text-blue-gray-600">
                 Komisi: {commission}
+              </small>
+            )}
+            {nightShift && (
+              <small className="font-sans text-xs font-medium text-indigo-700">
+                Sesi Malam
               </small>
             )}
           </div>

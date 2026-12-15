@@ -33,6 +33,7 @@ const INITIAL_PERIOD_DATA: PeriodSummaryData = {
   totalNet: 0,
   totalEstimatedCommission: 0,
   totalEstimatedPaidCommission: 0,
+  totalNightSessionBonus: 0,
   transactionCount: 0,
   therapists: [],
   loading: true,
@@ -464,6 +465,12 @@ function SummaryCard({
               <p className="mt-1 text-xs text-blue-gray-500">
                 Jumlah Kunjungan: {data.transactionCount}
               </p>
+              {data.totalNightSessionBonus > 0 && (
+                <p className="mt-1 text-xs font-medium text-indigo-700">
+                  Termasuk Bonus Sesi Malam:{' '}
+                  {formatCurrency(data.totalNightSessionBonus)}
+                </p>
+              )}
             </div>
 
             <hr className="border-blue-gray-50" />
@@ -567,6 +574,17 @@ function SummaryCard({
                             {formatCurrency(therapist.estimatedIncome)}
                           </span>
                         </div>
+                        {therapist.nightSessionBonus > 0 && (
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="text-blue-gray-500">
+                              Termasuk Bonus Sesi Malam (
+                              {therapist.nightSessionCount}x)
+                            </span>
+                            <span className="font-semibold text-indigo-700">
+                              {formatCurrency(therapist.nightSessionBonus)}
+                            </span>
+                          </div>
+                        )}
                       </div>
                     )
                   })}

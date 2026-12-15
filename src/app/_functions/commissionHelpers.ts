@@ -19,6 +19,10 @@ export interface TherapistSummary {
   commissionRaw: string
   commissionLabel: string
   commissionType: 'percentage' | 'fixed' | 'none'
+  /** Night sessions (from 17:00) by a night-shift therapist. */
+  nightSessionCount: number
+  /** Night session bonus included in estimatedIncome. */
+  nightSessionBonus: number
   estimatedIncome: number
   estimatedPaidIncome: number
 }
@@ -28,6 +32,7 @@ export interface PeriodSummaryData {
   totalNet: number
   totalEstimatedCommission: number
   totalEstimatedPaidCommission: number
+  totalNightSessionBonus: number
   transactionCount: number
   therapists: TherapistSummary[]
   loading: boolean
@@ -96,6 +101,15 @@ export function parseCommission(
   }
 
   return { type: 'none', displayLabel: 'Belum diatur' }
+}
+
+/**
+ * Night session bonus (IDR) the backend reports for a transaction or treatment.
+ * The backend only sets it for night-shift therapists on sessions from 17:00.
+ */
+export function getNightSessionBonus(record: any): number {
+  const bonus = Number(record?.night_session_bonus || 0)
+  return Number.isFinite(bonus) && bonus > 0 ? bonus : 0
 }
 
 /**
@@ -183,6 +197,9 @@ export function processTransactions(
       paidVisitCount: number
       totalIncome: number
       paidIncome: number
+      nightSessionCount: number
+      nightSessionBonus: number
+      paidNightSessionBonus: number
     }
   > = {}
   let nextTempTherapistId = -1
@@ -212,6 +229,9 @@ export function processTransactions(
         paidVisitCount: 0,
         totalIncome: 0,
         paidIncome: 0,
+        nightSessionCount: 0,
+        nightSessionBonus: 0,
+        paidNightSessionBonus: 0,
       }
     }
 
@@ -221,10 +241,20 @@ export function processTransactions(
       therapistMap[therapistId].paidVisitCount += 1
       therapistMap[therapistId].paidIncome += amount
     }
+
+    const nightBonus = getNightSessionBonus(tx)
+    if (nightBonus > 0) {
+      therapistMap[therapistId].nightSessionCount += 1
+      therapistMap[therapistId].nightSessionBonus += nightBonus
+      if (isPaid || isPartial) {
+        therapistMap[therapistId].paidNightSessionBonus += nightBonus
+      }
+    }
   })
 
   let totalEstimatedCommission = 0
   let totalEstimatedPaidCommission = 0
+  let totalNightSessionBonus = 0
 
   const therapists: TherapistSummary[] = Object.entries(therapistMap)
     .map(([id, val]) => {
@@ -232,17 +262,21 @@ export function processTransactions(
       const commissionRaw =
         findTherapistCommission(numericId, val.therapistName, therapistInfos) ??
         ''
-      const { estimatedIncome, estimatedPaidIncome, parsedCommission } =
-        calculateEstimatedIncome({
-          commission: commissionRaw,
-          totalIncome: val.totalIncome,
-          paidIncome: val.paidIncome,
-          visitCount: val.visitCount,
-          paidVisitCount: val.paidVisitCount,
-        })
+      const base = calculateEstimatedIncome({
+        commission: commissionRaw,
+        totalIncome: val.totalIncome,
+        paidIncome: val.paidIncome,
+        visitCount: val.visitCount,
+        paidVisitCount: val.paidVisitCount,
+      })
+      const { parsedCommission } = base
+      const estimatedIncome = base.estimatedIncome + val.nightSessionBonus
+      const estimatedPaidIncome =
+        base.estimatedPaidIncome + val.paidNightSessionBonus
 
       totalEstimatedCommission += estimatedIncome
       totalEstimatedPaidCommission += estimatedPaidIncome
+      totalNightSessionBonus += val.nightSessionBonus
 
       return {
         therapistId: numericId,
@@ -254,6 +288,8 @@ export function processTransactions(
         commissionRaw,
         commissionLabel: parsedCommission.displayLabel,
         commissionType: parsedCommission.type,
+        nightSessionCount: val.nightSessionCount,
+        nightSessionBonus: val.nightSessionBonus,
         estimatedIncome,
         estimatedPaidIncome,
       }
@@ -265,6 +301,7 @@ export function processTransactions(
     totalNet,
     totalEstimatedCommission,
     totalEstimatedPaidCommission,
+    totalNightSessionBonus,
     transactionCount: rawTransactions.length,
     therapists,
   }
@@ -339,13 +376,18 @@ export function processTreatmentsFallback(params: {
   })
 
   const visitCount = dateFiltered.length
-  const { estimatedIncome, parsedCommission } = calculateEstimatedIncome({
+  const nightBonuses = dateFiltered.map(getNightSessionBonus)
+  const nightSessionCount = nightBonuses.filter((b) => b > 0).length
+  const nightSessionBonus = nightBonuses.reduce((sum, b) => sum + b, 0)
+  const base = calculateEstimatedIncome({
     commission,
     totalIncome: 0,
     paidIncome: 0,
     visitCount,
     paidVisitCount: visitCount,
   })
+  const { parsedCommission } = base
+  const estimatedIncome = base.estimatedIncome + nightSessionBonus
 
   const numericId = Number(therapistId || 0)
   const resolvedName = therapistName || 'Saya'
@@ -363,6 +405,8 @@ export function processTreatmentsFallback(params: {
             commissionRaw: commission || '',
             commissionLabel: parsedCommission.displayLabel,
             commissionType: parsedCommission.type,
+            nightSessionCount,
+            nightSessionBonus,
             estimatedIncome,
             estimatedPaidIncome: estimatedIncome,
           },
@@ -374,6 +418,7 @@ export function processTreatmentsFallback(params: {
     totalNet: 0,
     totalEstimatedCommission: estimatedIncome,
     totalEstimatedPaidCommission: estimatedIncome,
+    totalNightSessionBonus: nightSessionBonus,
     transactionCount: visitCount,
     therapists,
     isEstimateFromTreatmentsOnly: true,

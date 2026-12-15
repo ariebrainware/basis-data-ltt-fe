@@ -218,3 +218,86 @@ describe('commissionHelpers', () => {
     })
   })
 })
+
+describe('night session bonus', () => {
+  const therapists: TherapistCommissionInfo[] = [
+    { id: 8, name: 'Afrizal Ardiansyah', commission: '50000' },
+    { id: 9, name: 'Eddy Lee', commission: '40%' },
+  ]
+
+  it('adds the bonus of night-session transactions to estimated income', () => {
+    const summary = processTransactions(
+      [
+        {
+          therapist_id: 8,
+          therapist_name: 'Afrizal Ardiansyah',
+          amount: 200000,
+          payment_status: 'paid',
+          night_session_bonus: 50000,
+        },
+        {
+          therapist_id: 8,
+          therapist_name: 'Afrizal Ardiansyah',
+          amount: 200000,
+          payment_status: 'unpaid',
+          night_session_bonus: 50000,
+        },
+        {
+          therapist_id: 8,
+          therapist_name: 'Afrizal Ardiansyah',
+          amount: 200000,
+          payment_status: 'paid',
+          night_session_bonus: 0,
+        },
+        {
+          therapist_id: 9,
+          therapist_name: 'Eddy Lee',
+          amount: 100000,
+          payment_status: 'paid',
+        },
+      ],
+      therapists
+    )
+
+    const afrizal = summary.therapists.find((t) => t.therapistId === 8)!
+    expect(afrizal.nightSessionCount).toBe(2)
+    expect(afrizal.nightSessionBonus).toBe(100000)
+    // 3 visits x 50.000 + 2 night sessions x 50.000
+    expect(afrizal.estimatedIncome).toBe(250000)
+    // 2 paid visits x 50.000 + 1 paid night session
+    expect(afrizal.estimatedPaidIncome).toBe(150000)
+
+    const eddy = summary.therapists.find((t) => t.therapistId === 9)!
+    expect(eddy.nightSessionBonus).toBe(0)
+    expect(eddy.estimatedIncome).toBe(40000)
+
+    expect(summary.totalNightSessionBonus).toBe(100000)
+    expect(summary.totalEstimatedCommission).toBe(290000)
+  })
+
+  it('adds the bonus in the treatments-only fallback', () => {
+    const summary = processTreatmentsFallback({
+      rawTreatments: [
+        {
+          therapist_id: 8,
+          treatment_date: '2026-03-10 18:00',
+          night_session_bonus: 50000,
+        },
+        {
+          therapist_id: 8,
+          treatment_date: '2026-03-11 10:00',
+          night_session_bonus: 0,
+        },
+      ],
+      startDate: '2026-03-01',
+      endDate: '2026-03-31',
+      therapistId: 8,
+      therapistName: 'Afrizal Ardiansyah',
+      commission: '50000',
+    })
+
+    expect(summary.totalNightSessionBonus).toBe(50000)
+    expect(summary.totalEstimatedCommission).toBe(150000)
+    expect(summary.therapists[0].nightSessionCount).toBe(1)
+  })
+})
