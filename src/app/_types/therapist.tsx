@@ -11,4 +11,5 @@ export interface TherapistType {
   role: string
   is_approved: boolean
   commission?: string
+  night_shift?: boolean
 }

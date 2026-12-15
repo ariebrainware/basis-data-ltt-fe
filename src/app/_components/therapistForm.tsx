@@ -20,6 +20,7 @@ export const TherapistForm: React.FC<TherapistForm> = ({
   onRoleChange,
   role: initialRole = '',
   commission = '',
+  night_shift: nightShift = false,
 }: TherapistForm) => {
   const [role, setRole] = useState<string>(initialRole)
 
@@ -132,6 +133,18 @@ export const TherapistForm: React.FC<TherapistForm> = ({
               onResize={undefined}
               onResizeCapture={undefined}
             />
+            <label
+              htmlFor="night_shift"
+              className="flex items-center gap-2 text-sm text-blue-gray-700"
+            >
+              <input
+                id="night_shift"
+                type="checkbox"
+                defaultChecked={nightShift}
+                className="h-4 w-4 rounded border-blue-gray-300"
+              />
+              Sesi Malam (bonus Rp 50.000 per penanganan mulai pukul 17:00)
+            </label>
             <Input
               id="nik"
               type="text"

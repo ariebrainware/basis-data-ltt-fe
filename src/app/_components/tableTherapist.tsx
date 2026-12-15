@@ -66,6 +66,7 @@ const TableBody = ({
         role={therapist.role}
         is_approved={therapist.is_approved}
         commission={therapist.commission}
+        night_shift={therapist.night_shift}
         date_of_birth={therapist.date_of_birth}
         nik={therapist.nik}
         weight={therapist.weight}
