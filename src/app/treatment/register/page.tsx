@@ -1,5 +1,5 @@
 'use client'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Button } from '@material-tailwind/react'
 import { useRouter } from 'next/navigation'
 import { canManageFrontDesk, getUserRole } from '../../_functions/userRole'
@@ -52,6 +52,11 @@ export default function RegisterTreatment() {
   }, [router])
 
   const [therapistID, setTherapistID] = useState<string>('')
+  // Blocks a second submit while one is in flight: a double click used to send
+  // two POSTs and create the same treatment twice. The ref is checked rather
+  // than the state because both clicks can land before a re-render.
+  const submittingRef = useRef(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [treatmentDateValue, setTreatmentDateValue] =
     useState<DateValueType | null>(null)
   const [selectedTreatmentConditions, setSelectedTreatmentConditions] =
@@ -171,6 +176,18 @@ export default function RegisterTreatment() {
   }
 
   async function sendRegisterTreatmentRequest() {
+    if (submittingRef.current) return
+    submittingRef.current = true
+    setIsSubmitting(true)
+    try {
+      await submitRegisterTreatment()
+    } finally {
+      submittingRef.current = false
+      setIsSubmitting(false)
+    }
+  }
+
+  async function submitRegisterTreatment() {
     const therapistIdNumber = await ensureTherapistId()
     if (!therapistIdNumber) return
 
@@ -355,6 +372,8 @@ export default function RegisterTreatment() {
             <Button
               id="registerTreatmentButton"
               className="mt-4 rounded-full"
+              disabled={isSubmitting}
+              aria-busy={isSubmitting}
               onClick={() => {
                 if (process.env.NODE_ENV !== 'production') {
                   console.log('Current therapistID:', therapistID)
@@ -367,7 +386,7 @@ export default function RegisterTreatment() {
               onResize={undefined}
               onResizeCapture={undefined}
             >
-              DAFTAR
+              {isSubmitting ? 'MENYIMPAN...' : 'DAFTAR'}
             </Button>
           </div>
         </form>
